@@ -37,8 +37,13 @@ use crate::types::{ChatMessage, ChatResponse};
 /// This struct handles authentication and sending chat completion requests
 /// to the GitHub Models API.
 pub struct GHModels {
+    /// The underlying HTTP client used to send requests.
     client: Client,
+
+    /// GitHub personal access token used for authentication.
     token: String,
+
+    /// Base URL for the GitHub Models chat completion endpoint.
     base_url: String,
 }
 
