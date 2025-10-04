@@ -1,6 +1,6 @@
 [package]
 name = "gh_models"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["Pjdur"]
 description = "A Rust client for GitHub-hosted AI models, compatible with the models.github.ai chat completion API."
