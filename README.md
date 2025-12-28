@@ -20,7 +20,7 @@
 Add to your `Cargo.toml`:
 
 ```toml
-gh_models = "0.1.0"
+gh_models = "0.2.0"
 ```
 
 ### 2. Authenticate
@@ -31,12 +31,13 @@ Set your GitHub token as an environment variable:
 export GITHUB_TOKEN=your_personal_access_token
 ```
 
-> 🔐 You can generate a PAT in your GitHub settings:  
+> 🔐 Your token must have the **Models** permission enabled.  
+> You can generate a PAT in your GitHub settings.
 > [Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
 ---
 
-## 📦 Example
+## Basic Example (Single‑Turn)
 
 ```rust
 use gh_models::{GHModels, types::ChatMessage};
@@ -58,15 +59,79 @@ async fn main() {
         },
     ];
 
-    let response = client.chat_completion("openai/gpt-4o", messages, 1.0, 4096, 1.0).await.unwrap();
+    let response = client
+        .chat_completion("openai/gpt-4o", &messages, 1.0, 4096, 1.0)
+        .await
+        .unwrap();
+
     println!("{}", response.choices[0].message.content);
 }
 ```
 
-To run this example:
+Run it:
 
 ```bash
 cargo run --example simple_chat
+```
+
+---
+
+## Multi‑Turn Chat Example (REPL)
+
+This example shows how to maintain conversation history and interact with the model in a loop.
+
+```rust
+use gh_models::{GHModels, types::ChatMessage};
+use std::env;
+use std::io::{self, Write};
+
+#[tokio::main]
+async fn main() {
+    let token = env::var("GITHUB_TOKEN").expect("Missing GITHUB_TOKEN");
+    let client = GHModels::new(token);
+
+    // Start with a system prompt
+    let mut messages = vec![
+        ChatMessage {
+            role: "system".into(),
+            content: "You are a helpful assistant.".into(),
+        }
+    ];
+
+    loop {
+        print!("You: ");
+        io::stdout().flush().unwrap();
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+        let input = input.trim().to_string();
+
+        if input == "exit" {
+            break;
+        }
+
+        // Add user message
+        messages.push(ChatMessage {
+            role: "user".into(),
+            content: input.clone(),
+        });
+
+        // Call the model
+        let response = client
+            .chat_completion("openai/gpt-4o", &messages, 1.0, 4096, 1.0)
+            .await
+            .unwrap();
+
+        let reply = response.choices[0].message.content.clone();
+        println!("Assistant: {}", reply);
+
+        // Add assistant reply to history
+        messages.push(ChatMessage {
+            role: "assistant".into(),
+            content: reply,
+        });
+    }
+}
 ```
 
 ---
@@ -79,9 +144,11 @@ Creates a new client using your GitHub token.
 
 ### `chat_completion(...)`
 
-Sends a chat request to the model endpoint. Parameters:
+Sends a chat request to the model endpoint.
+
+Parameters:
 - `model`: Model name (e.g. `"openai/gpt-4o"`)
-- `messages`: A list of `ChatMessage` structs
+- `messages`: A slice of `ChatMessage` (`&[ChatMessage]`)
 - `temperature`: Sampling temperature
 - `max_tokens`: Maximum output tokens
 - `top_p`: Nucleus sampling parameter
@@ -96,6 +163,7 @@ Clone the repo and run examples locally:
 git clone https://github.com/pjdur/gh_models
 cd gh_models
 cargo run --example simple_chat
+cargo run --example multi_turn
 ```
 
 ---
@@ -108,4 +176,5 @@ MIT © [Pjdur](https://github.com/pjdur)
 
 ## 🤝 Contributing
 
-Pull requests welcome! If you’d like to add streaming support, error handling, or model introspection, feel free to open an issue or PR.
+Pull requests welcome!  
+If you’d like to add streaming support, better error handling, or model introspection, feel free to open an issue or PR.

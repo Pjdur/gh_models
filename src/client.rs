@@ -73,7 +73,7 @@ impl GHModels {
     pub async fn chat_completion(
         &self,
         model: &str,
-        messages: Vec<ChatMessage>,
+        messages: &[ChatMessage],
         temperature: f32,
         max_tokens: usize,
         top_p: f32,

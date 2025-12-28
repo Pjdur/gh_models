@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Each message has a `role` (e.g., `"system"`, `"user"`, or `"assistant"`)
 /// and a `content` string containing the message text.
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct ChatMessage {
     /// The role of the message sender (e.g., `"system"`, `"user"`, `"assistant"`).
     pub role: String,
